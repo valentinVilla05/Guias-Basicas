@@ -226,4 +226,3 @@ La tabla del apartado 4 es del recorrido **por columnas** (apartado 1, 8 resulta
 - [ ] Localidad temporal y espacial
 - [ ] Nueva versión con el mismo resultado
 - [ ] Ganancia = T antes / T después
- 

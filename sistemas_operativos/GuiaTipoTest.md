@@ -241,12 +241,12 @@ En **asignación contigua**, cada proceso se carga **completo en una única zona
 #### Ejemplo resuelto
 Huecos libres (en orden): **100K, 500K, 200K, 300K, 600K**. Llegan procesos: **212K, 417K, 112K, 426K**.
  
-| Proceso | First Fit | Best Fit | Worst Fit |
-|:-:|:-:|:-:|:-:|
-| 212K | 500K (sobran 288) | 300K (sobran 88) | 600K (sobran 388) |
-| 417K | 600K (sobran 183) | 500K (sobran 83) | 500K (sobran 83) |
-| 112K | 288K (el sobrante del 500) | 200K (sobran 88) | 388K (el sobrante del 600) |
-| 426K | **No cabe** | 600K (sobran 174) | **No cabe** |
+| Proceso | First Fit | Next Fit | Best Fit | Worst Fit |
+|:-:|:-:|:-:|:-:|:-:|
+| 212K | 500K (sobran 288) | 500K (sobran 288) | 300K (sobran 88) | 600K (sobran 388) |
+| 417K | 600K (sobran 183) | 600K (sobran 183) | 500K (sobran 83) | 500K (sobran 83) |
+| 112K | 288K (el sobrante del 500) | 183K (el sobrante del 600) | 200K (sobran 88) | 388K (el sobrante del 600) |
+| 426K | **No cabe** | **No cabe** | 600K (sobran 174) | **No cabe** |
  
 > En este caso concreto **Best Fit** es el único que coloca los 4 procesos. No siempre ocurre así: depende de los datos.
  
@@ -283,23 +283,23 @@ Para evitar la fragmentación externa se **trocea** el espacio:
 Una página puede ir a **cualquier marco libre**: no hace falta que estén juntas.
  
 ```
-  ESPACIO LÓGICO               TABLA DE PÁGINAS           MEMORIA FÍSICA
-  (proceso)                    (una por proceso)          (marcos)
- ┌──────────┐                 ┌─────┬───────┐            ┌─────────┐ marco 0
- │ Página 0 │ ────────────▶  │  0  │   3   │            │         │
- ├──────────┤                 ├─────┼───────┤            ├─────────┤ marco 1
- │ Página 1 │ ────────────▶  │  1  │   0   │ ─────────▶│ Pág. 1  │
- ├──────────┤                 ├─────┼───────┤            ├─────────┤ marco 2
- │ Página 2 │ ────────────▶  │  2  │   5   │            │         │
- ├──────────┤                 ├─────┼───────┤            ├─────────┤ marco 3
- │ Página 3 │ ────────────▶  │  3  │   2   │ ─────────▶│ Pág. 0  │
- └──────────┘                 └─────┴───────┘            ├─────────┤ marco 4
-                                                         │         │
-                                                         ├─────────┤ marco 5
-                                                         │ Pág. 2  │
-                                                         └─────────┘
+ESPACIO LÓGICO         TABLA DE PÁGINAS           MEMORIA FÍSICA
+(Proceso)              (Pág. -> Marco)            (Marcos RAM)
+
++------------+         +------+-------+           +------------+
+|  Página 0  | ------> |  0   |   3   | --(M3)    |  Página 1  | Marco 0
++------------+         +------+-------+           +------------+
+|  Página 1  | ------> |  1   |   0   | --(M0)    |   (libre)  | Marco 1
++------------+         +------+-------+           +------------+
+|  Página 2  | ------> |  2   |   5   | --(M5)    |  Página 3  | Marco 2
++------------+         +------+-------+           +------------+
+|  Página 3  | ------> |  3   |   2   | --(M2)    |  Página 0  | Marco 3
++------------+         +------+-------+           +------------+
+                                                  |   (libre)  | Marco 4
+                                                  +------------+
+                                                  |  Página 2  | Marco 5
+                                                  +------------+
 ```
-*(Las flechas de la derecha dependen del contenido de la tabla: página 0 → marco 3, página 1 → marco 0, etc.)*
  
 ### A. Estructura de la dirección lógica
  
@@ -326,9 +326,9 @@ Con **tamaño de página = 2ⁿ bytes**, la dirección se divide en:
                    ▼                              │
             ┌──────────────┐                      │
             │ Tabla de     │                      │
-            │ páginas      │──▶ nº de marco (f)   │
-            └──────────────┘          │           │
-                                      ▼           ▼
+            │ páginas      │──▶ nº de marco (f)  │
+            └──────────────┘              │       │
+                                          ▼       ▼
                           dir. física = [  f  | d  ]
 ```
  
@@ -373,10 +373,10 @@ Proceso de **72 766 B**, página de **2048 B**.
  
 | Aspecto | Resultado |
 |:--|:--|
-| Fragmentación **externa** | No No hay |
-| Fragmentación **interna** | Sí Sí, **solo en la última página** del proceso |
+| Fragmentación **externa** | No hay |
+| Fragmentación **interna** | Sí, **solo en la última página** del proceso |
 | Páginas contiguas en lógico | No tienen por qué estar contiguas en físico |
-| Compartir código | Sí Fácil: varias tablas apuntan al mismo marco |
+| Compartir código | Sí varias tablas apuntan al mismo marco |
 | Tamaño de página | Siempre **potencia de 2** |
 | Página grande | Tabla más pequeña, **más** fragmentación interna |
 | Página pequeña | Tabla más grande, **menos** fragmentación interna |
@@ -411,7 +411,7 @@ Proceso de **72 766 B**, página de **2048 B**.
               │ 2º nivel  │──▶ marco f
               └───────────┘       │
                                   ▼
-                     dir. física = [ f | d ]
+                  dir. física = [ f | d ]
 ```
  
 **Ventajas**
@@ -437,15 +437,14 @@ Proceso de **72 766 B**, página de **2048 B**.
      3   │   2   │   0
     ...
 ```
- 
-| | Tabla normal | Tabla invertida |
+ | | Tabla normal | Tabla invertida |
 |:--|:--|:--|
 | Nº de entradas | Una por **página** lógica | Una por **marco** físico |
 | Nº de tablas | Una por proceso | **Una en todo el sistema** |
 | Tamaño | Crece con el espacio lógico | Crece con la **RAM** |
-| Búsqueda | Índice directo | **Búsqueda** (se acelera con **tabla hash**) |
+| Búsqueda / Velocidad | **Rápida** (acceso directo por índice) | **Lenta** (recorrido secuencial; se acelera con **tabla hash**) |
 | Compartir páginas | Fácil | **Difícil** |
- 
+
 <details>
 <summary><b>Preguntas trampa: Tamaños de páginas y bits</b></summary>
   
@@ -483,12 +482,12 @@ La segmentación divide el programa según **su estructura lógica**: cada trozo
 ```
    Vista del programador              Memoria física
  ┌──────────────┐                   ┌─────────────┐
- │ Seg 0: Código│ ───────────────▶  │ ... Pila    │
+ │ Seg 0: Código│ ───────────────▶ │ ... Pila    │
  ├──────────────┤                   ├─────────────┤
  │ Seg 1: Datos │ ──────┐           │ ... Código  │
  ├──────────────┤       │           ├─────────────┤
  │ Seg 2: Pila  │ ───┐  │           │ ... Datos   │
- └──────────────┘    │  └─────────▶ └─────────────┘
+ └──────────────┘    │  └─────────▶└─────────────┘
                      └─ cada segmento en una zona contigua,
                         pero los segmentos NO están juntos
 ```
@@ -1004,13 +1003,13 @@ Cuando falta memoria, el SO puede **sacar un proceso a disco**. Aparecen dos est
  
 ```
    ┌──────────────────┐   suspender   ┌────────────────────────┐
-   │      LISTO       │ ────────────▶ │   LISTO SUSPENDIDO     │
-   │                  │ ◀──────────── │   (en disco)           │
+   │      LISTO       │ ────────────▶│   LISTO SUSPENDIDO     │
+   │                  │ ◀────────────│   (en disco)           │
    └──────────────────┘   reanudar    └────────────────────────┘
  
    ┌──────────────────┐   suspender   ┌────────────────────────┐
-   │    BLOQUEADO     │ ────────────▶ │ BLOQUEADO SUSPENDIDO   │
-   │                  │ ◀──────────── │   (en disco)           │
+   │    BLOQUEADO     │ ────────────▶│ BLOQUEADO SUSPENDIDO   │
+   │                  │ ◀────────────│   (en disco)           │
    └──────────────────┘   reanudar    └────────────────────────┘
  
    Bloqueado suspendido ──(ocurre el evento)──▶ Listo suspendido
@@ -1054,14 +1053,14 @@ El SO organiza los BCP en colas:
    Colas de dispositivo: procesos esperando una E/S concreta (una cola por dispositivo)
  
                  ┌──────────────┐
-   ──▶ cola de ─▶│     CPU      │──▶ fin
+ ──▶ cola de ─▶│     CPU      │──▶ fin
        listos    └──┬───────┬───┘
          ▲          │       │
          │          │       └─▶ petición de E/S ─▶ cola de E/S ─▶ E/S ─┐
-         │          │                                                 │
-         │          └─▶ fin de quantum ──────────────────────────┐    │
-         │                                                       │    │
-         └───────────────────────────────────────────────────────┴────┘
+         │          │                                                     │
+         │          └─▶ fin de quantum ─────────────────────────┐        │
+         │                                                       │        │
+         └───────────────────────────────────────────────────────┴────────┘
 ```
  
 ### E. Creación y terminación de procesos
@@ -1136,7 +1135,7 @@ if (pid == 0) {              /* código del HIJO */
 ```
    shell ──fork──▶ hijo ──exec("ls")──▶ el hijo ahora ES "ls"
      │                                         │
-     └───────────── wait() ◀──── exit ─────────┘
+     └──────────── wait() ◀──── exit ─────────┘
 ```
  
 #### Procesos zombi y huérfanos
@@ -2144,8 +2143,8 @@ Una **nueva entrada de directorio que apunta al MISMO inodo**.
  
 ```
    Directorio A:  "informe"  ──┐
-                                ├──▶  INODO 301  (contador de enlaces = 2) ──▶ datos
-   Directorio B:  "copia"   ──┘
+                               ├──▶  INODO 301  (contador de enlaces = 2) ──▶ datos
+   Directorio B:  "copia"    ──┘
 ```
  
 - El inodo guarda un **contador de enlaces** (número de nombres que apuntan a él).
@@ -2868,7 +2867,6 @@ Son la **interfaz entre los programas de usuario y el núcleo**. Un programa no 
  
 ---
  ### A.2. Los 8 problemas tipo, con procedimiento y ejemplos resueltos de examen
-### A.2. Los 8 problemas tipo, con procedimiento y ejemplos resueltos de examen
 
 #### Problema 1: Paginación (bits, tamaño de tabla, traducción y atajo sin tabla)
 
