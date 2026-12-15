@@ -2060,19 +2060,18 @@ Cada fichero en UNIX está representado por un **inodo**: una estructura de dato
 ### B. Estructura de punteros del inodo
  
 ```
-                         ┌──────────────┐
-     INODO               │ 12 directos  │──▶ bloques de datos (12)
-   ┌──────────┐          └──────────────┘
-   │ directo 1│─▶ dato
-   │   ...    │
-   │ directo12│─▶ dato
-   │ indir.   │─▶ [bloque de punteros] ─▶ datos
-   │ simple   │
-   │ indir.   │─▶ [bloque] ─▶ [bloques] ─▶ datos
-   │ doble    │
-   │ indir.   │─▶ [bloque] ─▶ [bloques] ─▶ [bloques] ─▶ datos
-   │ triple   │
-   └──────────┘
+INODO (Ficha del archivo)
+┌───────────────────────────────────┐
+│ Metadatos (tamaño, permisos, etc) │
+├───────────────────────────────────┤
+│ 1. Directos (12 punteros)         │ ──► [ DATOS ]
+├───────────────────────────────────┤
+│ 2. Indirecto Simple               │ ──► [ Índice ] ──► [ DATOS ]
+├───────────────────────────────────┤
+│ 3. Indirecto Doble                │ ──► [ Índice ] ──► [ Índice ] ──► [ DATOS ]
+├───────────────────────────────────┤
+│ 4. Indirecto Triple               │ ──► [ Índice ] ──► [ Índice ] ──► [ Índice ] ──► [ DATOS ]
+└───────────────────────────────────┘
 ```
  
 #### Cálculo del tamaño máximo de un fichero
