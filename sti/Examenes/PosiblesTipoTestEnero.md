@@ -1,6 +1,5 @@
 # Posibles Preguntas de Seguridad en Enero
 
-> Obtenidas del examen realizado en clase del grupo A ( han dicho que pondran estas o parecidas en enero )
 
 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
 | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
